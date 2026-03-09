@@ -78,12 +78,15 @@ class GetInstance {
     bool permanent = false,
     @Deprecated("Do not use builder, it will be removed in the next update")
     InstanceBuilderCallback<S>? builder,
+    bool? assignId,
   }) {
     _insert(
-        isSingleton: true,
-        name: tag,
-        permanent: permanent,
-        builder: builder ?? (() => dependency));
+      isSingleton: true,
+      name: tag,
+      permanent: permanent,
+      builder: builder ?? (() => dependency),
+      assignId: assignId,
+    );
     return find<S>(tag: tag);
   }
 
@@ -160,7 +163,10 @@ class GetInstance {
     bool permanent = false,
     required InstanceBuilderCallback<S> builder,
     bool fenix = false,
+    bool? assignId,
   }) {
+    bool _assignId =
+        assignId ?? (name?.split('|').any((e) => e.contains('ai:1')) ?? false);
     final key = _getKey(S, name);
 
     if (_singl.containsKey(key)) {
@@ -174,6 +180,7 @@ class GetInstance {
           fenix,
           name,
           lateRemove: dep as _InstanceBuilderFactory<S>,
+          assignId: _assignId,
         );
       }
     } else {
@@ -184,6 +191,7 @@ class GetInstance {
         false,
         fenix,
         name,
+        assignId: _assignId,
       );
     }
   }
@@ -205,7 +213,8 @@ class GetInstance {
       i = _startController<S>(tag: name);
       if (_singl[key]!.isSingleton!) {
         _singl[key]!.isInit = true;
-        if (Get.smartManagement != SmartManagement.onlyBuilder) {
+        if (Get.smartManagement != SmartManagement.onlyBuilder &&
+            !_singl[key]!.assignId) {
           RouterReportManager.reportDependencyLinkedToRoute(_getKey(S, name));
         }
       }
@@ -518,6 +527,8 @@ class _InstanceBuilderFactory<S> {
 
   String? tag;
 
+  bool assignId = false;
+
   _InstanceBuilderFactory(
     this.isSingleton,
     this.builderFunc,
@@ -526,6 +537,7 @@ class _InstanceBuilderFactory<S> {
     this.fenix,
     this.tag, {
     this.lateRemove,
+    this.assignId = false,
   });
 
   void _showInitLog() {

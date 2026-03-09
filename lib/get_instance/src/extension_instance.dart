@@ -82,11 +82,19 @@ extension Inst on GetInterface {
   /// rules. Although, can be removed by `GetInstance.reset()`
   /// and `Get.delete()`
   /// - [builder] If defined, the [dependency] must be returned from here
-  S put<S>(S dependency,
-          {String? tag,
-          bool permanent = false,
-          InstanceBuilderCallback<S>? builder}) =>
-      GetInstance().put<S>(dependency, tag: tag, permanent: permanent);
+  S put<S>(
+    S dependency, {
+    String? tag,
+    bool permanent = false,
+    InstanceBuilderCallback<S>? builder,
+    bool? assignId,
+  }) =>
+      GetInstance().put<S>(
+        dependency,
+        tag: tag,
+        permanent: permanent,
+        assignId: assignId,
+      );
 
   /// Clears all registered instances (and/or tags).
   /// Even the persistent ones.
